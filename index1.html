@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practicar visited</title>
+  <style>
+    canvas {
+      border: 1px solid black;
+      background: #111;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="grid"></canvas>
+
+  <script>
+    let canvas = document.getElementById("grid");
+    let ctx = canvas.getContext("2d");
+
+    class Cell {
+      constructor(row, col, size) {
+        this.row = row;
+        this.col = col;
+        this.size = size;
+        this.visited = false; // 🔴 clave para practicar
+      }
+
+      draw() {
+        let x = this.col * this.size;
+        let y = this.row * this.size;
+        ctx.strokeStyle = "white";
+        ctx.strokeRect(x, y, this.size, this.size);
+
+        if (this.visited) {
+          ctx.fillStyle = "purple";
+          ctx.fillRect(x + 2, y + 2, this.size - 4, this.size - 4);
+        }
+      }
+
+      markVisited() {
+        this.visited = true;
+        console.log(`Celda [${this.row}, ${this.col}] visitada ✔`);
+      }
+    }
+
+    class Grid {
+      constructor(rows, cols, size) {
+        this.rows = rows;
+        this.cols = cols;
+        this.size = size;
+        this.cells = [];
+        this.current = null;
+      }
+
+      setup() {
+        for (let r = 0; r < this.rows; r++) {
+          let row = [];
+          for (let c = 0; c < this.cols; c++) {
+            row.push(new Cell(r, c, this.size));
+          }
+          this.cells.push(row);
+        }
+        this.current = this.cells[0][0];
+      }
+
+      draw() {
+        canvas.width = this.cols * this.size;
+        canvas.height = this.rows * this.size;
+
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            this.cells[r][c].draw();
+          }
+        }
+
+        if (this.current) {
+          this.current.markVisited();
+          this.current.draw();
+        }
+      }
+
+      // Método que simula saltar a otra celda
+      jumpTo(row, col) {
+        if (row >= 0 && row < this.rows && col >= 0 && col < this.cols) {
+          this.current = this.cells[row][col];
+          this.draw();
+        }
+      }
+    }
+
+    // Crear la grilla
+    let grid = new Grid(5, 5, 60);
+    grid.setup();
+    grid.draw();
+
+    // 🔹 Saltamos a distintas celdas automáticamente
+    let steps = [
+      [0,0], [0,1], [1,1], [2,1], [2,2], [4,4]
+    ];
+    let i = 0;
+    function nextStep() {
+      if (i < steps.length) {
+        let [r, c] = steps[i];
+        grid.jumpTo(r, c);
+        i++;
+        setTimeout(nextStep, 800);
+      }
+    }
+    nextStep();
+  </script>
+</body>
+</html>
